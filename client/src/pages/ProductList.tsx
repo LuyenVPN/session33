@@ -4,6 +4,7 @@ import pizza from "../images/pizza.jpg";
 import cake from "../images/Cake.jpg";
 import hamburger from "../images/Hamburger.jpg";
 import type { Product } from "../interface/interface";
+import { useDispatch, useSelector } from "react-redux";
 
 
 const data = [
@@ -13,6 +14,7 @@ const data = [
     image: pizza,
     content: "Pizza",
     price: 30,
+    productQuantity:10
   },
   {
     id: 2,
@@ -20,6 +22,7 @@ const data = [
     image: hamburger,
     content: "Hamburger",
     price: 15,
+    productQuantity:5
   },
   {
     id: 3,
@@ -27,6 +30,7 @@ const data = [
     image: bread,
     content: "Banh Mi",
     price: 20,
+    productQuantity:20
   },
   {
     id: 4,
@@ -34,10 +38,24 @@ const data = [
     image: cake,
     content: "Com",
     price: 10,
+    productQuantity:15
   },
 ];
 export default function ProductList() {
   const [product, setProduct] = useState<Product[]>(data);
+  const cart = useSelector((state: any) => state.cart.cart);
+  const dispatch = useDispatch();
+
+  const addToCart = (item: Product) => {
+    const cartItem = cart.find((sp: Product) => sp.id === item.id);
+    const cartQuantity = cartItem ? cartItem.quantity : 0;
+    if (cartQuantity >= item.productQuantity) {
+      alert("So luong san pham vuot qua so luong trong kho");
+      return;
+    }
+    dispatch({ type: "ADDCART", payload: item });
+  };
+
   return (
     <div>
       <div>
@@ -65,10 +83,12 @@ export default function ProductList() {
                       <p>{item.content}</p>
                       <input
                         name={`quantity-product-${item.id}`}
-                        type="number"
-                        defaultValue={1}
+                        // type="number"
+                        value={item.productQuantity}
                       />
-                      <a data-product={item.id} className="price">
+                      <a data-product={item.id} className="price"
+                       onClick={() => addToCart(item)}
+                      >
                         {item.price} USD
                       </a>
                     </div>
